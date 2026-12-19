@@ -49,7 +49,7 @@ python scripts/final-art.py
 
 ## Integrations
 
-- Music uses the existing YouTube track by default. The background player is initialized after opening the invitation and requests inline playback without fullscreen or native controls. If playback is blocked, the music control offers a retry. Playback depends on the browser and the video's availability.
+- Music uses the existing YouTube track by default. The player prepares silently on page load and requests inline playback after opening the invitation or tapping the music control. If playback is blocked, the music control remains available for another tap. Playback depends on the browser and the video's availability.
 - For native Safari and Android playback, place a licensed copy of the same track in `public/audio/wedding.m4a` and set `VITE_WEDDING_AUDIO_URL=/audio/wedding.m4a` in `.env.local` before building. The native player starts on opening the invitation, loops automatically, and uses the same music toggle. AAC in an M4A container or MP3 is recommended. No audio file is included.
 - WhatsApp opens a prefilled conversation. The guest must press Send. No RSVP data is stored by the site.
 - Calendar downloads cover both days as an all-day event and list the individual IST times in the description. End times were not provided.

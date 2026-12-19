@@ -132,7 +132,7 @@ function App() {
     <FallingStars/>
     <GlowTrace/>
     <div className="floating-controls">
-      <Music t={t} active={entered}/>
+      <Music t={t}/>
       <div className={'language-toggle '+(lang==='hi'?'is-hindi':'')} role="group" aria-label={t.language}>
         <span className="language-indicator" aria-hidden="true"/>
         <button type="button" lang="en" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>English</button>

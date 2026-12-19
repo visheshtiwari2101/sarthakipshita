@@ -140,18 +140,17 @@ type YTEvent = {data:number; target:Player}
 type YTAPI = {Player: new (id:string,options:{videoId:string;width:number;height:number;playerVars:Record<string,number|string>;events:{onReady:(e:YTEvent)=>void;onStateChange:(e:YTEvent)=>void;onError:()=>void;onAutoplayBlocked:()=>void}})=>Player}
 declare global { interface Window { YT?:YTAPI; onYouTubeIframeAPIReady?:()=>void } }
 
-export function Music({t,active}:{t:typeof copy.en;active:boolean}) {
+export function Music({t}:{t:typeof copy.en}) {
   const source=import.meta.env.VITE_WEDDING_AUDIO_URL as string|undefined
-  return source ? <NativeMusic t={t} active={active} source={source}/> : <EmbeddedMusic t={t} active={active}/>
+  return source ? <NativeMusic t={t} source={source}/> : <EmbeddedMusic t={t}/>
 }
 
-function NativeMusic({t,active,source}:{t:typeof copy.en;active:boolean;source:string}) {
+function NativeMusic({t,source}:{t:typeof copy.en;source:string}) {
   const audio=useRef<HTMLAudioElement>(null)
   const [playing,setPlaying]=useState(false)
-  const [failed,setFailed]=useState(false)
   const play=()=>{
     const el=audio.current
-    if(el) void el.play().catch(()=>{setPlaying(false);setFailed(true)})
+    if(el && el.paused) void el.play().catch(()=>setPlaying(false))
   }
   useEffect(()=>{
     const enter=()=>play()
@@ -160,53 +159,46 @@ function NativeMusic({t,active,source}:{t:typeof copy.en;active:boolean;source:s
   },[])
   const toggle=()=>{
     if(audio.current && !audio.current.paused) audio.current.pause()
-    else {setFailed(false);play()}
+    else play()
   }
   return <div className="music-control">
     <audio ref={audio} src={source} loop playsInline preload="auto"
-      onPlaying={()=>{setPlaying(true);setFailed(false)}} onPause={()=>setPlaying(false)}
-      onError={()=>{setPlaying(false);setFailed(true)}}/>
-    <button className={'float-button music-button '+(playing?'playing':'')} disabled={!active} onClick={toggle}
+      onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
+      onError={()=>setPlaying(false)}/>
+    <button className={'float-button music-button '+(playing?'playing':'')} onClick={toggle}
       aria-label={t.music+' · '+(playing?t.on:t.off)} aria-pressed={playing}>
       <Icon name="music" size={21} muted={!playing}/>
     </button>
-    {failed&&<div className="music-notice" role="status"><p>{t.musicUnavailable}</p>
-      <button onClick={()=>setFailed(false)}>{t.close}</button></div>}
   </div>
 }
 
-function EmbeddedMusic({t,active}:{t:typeof copy.en;active:boolean}) {
+function EmbeddedMusic({t}:{t:typeof copy.en}) {
   const player=useRef<Player|null>(null)
   const mount=useRef<HTMLDivElement>(null)
   const wanted=useRef(false)
   const ready=useRef(false)
-  const initialize=useRef<()=>void>(()=>{})
+  const request=useRef<()=>void>(()=>{})
   const timeout=useRef<ReturnType<typeof setTimeout>|null>(null)
-  const [state,setState]=useState<'off'|'loading'|'on'|'blocked'>('off')
-  const [notice,setNotice]=useState(false)
-  const clear=()=>{if(timeout.current) clearTimeout(timeout.current)}
+  const [playing,setPlaying]=useState(false)
+  const clear=()=>{if(timeout.current){clearTimeout(timeout.current);timeout.current=null}}
   useEffect(()=>{
     let disposed=false
+    let script:HTMLScriptElement|null=null
     const fail=()=>{
-      if(disposed || !wanted.current) return
-      clear();wanted.current=false;setState('blocked');setNotice(true)
-    }
-    const enter=()=>{
-      wanted.current=true
-      setState('loading')
-      if(ready.current) player.current?.playVideo()
-      else initialize.current()
-      timeout.current=setTimeout(fail,12000)
+      if(disposed) return
+      clear();wanted.current=false;setPlaying(false)
     }
     const init=()=>{
-      if(disposed || !wanted.current || !window.YT || !mount.current || player.current) return
+      if(disposed || !window.YT || !mount.current || player.current) return
       const target=document.createElement('div')
       target.id='wedding-youtube-player'
       mount.current.replaceChildren(target)
       player.current=new window.YT.Player(target.id,{
-          videoId:'5kZAKlUt9G0',width:300,height:200,playerVars:{playsinline:1,controls:0,fs:0,disablekb:1,loop:1,playlist:'5kZAKlUt9G0',origin:window.location.origin},
+        videoId:'5kZAKlUt9G0',width:300,height:200,
+        playerVars:{autoplay:0,playsinline:1,controls:0,fs:0,disablekb:1,loop:1,playlist:'5kZAKlUt9G0',origin:window.location.origin},
         events:{
           onReady:e=>{
+            if(disposed) return
             const iframe=e.target.getIframe()
             iframe.setAttribute('playsinline','')
             iframe.setAttribute('webkit-playsinline','')
@@ -216,27 +208,40 @@ function EmbeddedMusic({t,active}:{t:typeof copy.en;active:boolean}) {
             if(wanted.current) e.target.playVideo()
           },
           onStateChange:e=>{
-              handlePlaybackState(e.data,wanted.current,e.target,
-                ()=>{clear();setState('on')},
-                ()=>{clear();wanted.current=false;setState('off')})
+            if(disposed) return
+            handlePlaybackState(e.data,wanted.current,e.target,
+              ()=>{clear();setPlaying(true)},
+              ()=>{clear();wanted.current=false;setPlaying(false)})
           },
           onError:fail,onAutoplayBlocked:fail
         }
       })
     }
-    initialize.current=init
-    window.addEventListener('wedding-enter',enter)
-    if(window.YT?.Player) init()
-    else {
+    const prepare=()=>{
+      if(window.YT?.Player){init();return}
+      if(script) return
       window.onYouTubeIframeAPIReady=init
-      const script=document.createElement('script')
+      script=document.createElement('script')
       script.src='https://www.youtube.com/iframe_api'
-      script.onerror=fail
+      script.onerror=()=>{script?.remove();script=null;fail()}
       document.head.appendChild(script)
     }
+    request.current=()=>{
+      if(wanted.current) return
+      wanted.current=true
+      if(ready.current && player.current) player.current.playVideo()
+      else prepare()
+      clear()
+      timeout.current=setTimeout(fail,12000)
+    }
+    const enter=()=>request.current()
+    window.addEventListener('wedding-enter',enter)
+    prepare()
     return ()=>{
       disposed=true
       window.removeEventListener('wedding-enter',enter)
+      if(window.onYouTubeIframeAPIReady===init) delete window.onYouTubeIframeAPIReady
+      script?.remove()
       clear()
       player.current?.destroy()
       player.current=null
@@ -244,27 +249,16 @@ function EmbeddedMusic({t,active}:{t:typeof copy.en;active:boolean}) {
     }
   },[])
   const toggle=()=>{
-    if(state==='on' || state==='loading'){
-      wanted.current=false;player.current?.pauseVideo();clear();setState('off');setNotice(false)
-    } else if(ready.current && player.current){
-      wanted.current=true;setState('loading');setNotice(false);player.current.playVideo()
-      timeout.current=setTimeout(()=>{wanted.current=false;setState('blocked');setNotice(true)},8000)
-    } else {
-      wanted.current=true;setState('loading');setNotice(false);initialize.current()
-      timeout.current=setTimeout(()=>{wanted.current=false;setState('blocked');setNotice(true)},8000)
-    }
+    if(wanted.current){
+      wanted.current=false;clear();player.current?.pauseVideo();setPlaying(false)
+    } else request.current()
   }
   return <div className="music-control">
-    <button className={'float-button music-button '+(state==='on'?'playing':'')} onClick={toggle} disabled={!active}
-      aria-label={t.music+' · '+(state==='on'?t.on:t.off)} aria-pressed={state==='on'} title={t.music+' · '+(state==='on'?t.on:t.off)}>
-      <Icon name="music" size={21} muted={state!=='on'}/>
+    <button className={'float-button music-button '+(playing?'playing':'')} onClick={toggle}
+      aria-label={t.music+' · '+(playing?t.on:t.off)} aria-pressed={playing}>
+      <Icon name="music" size={21} muted={!playing}/>
     </button>
     <div className="hidden-player" aria-hidden="true" inert><div ref={mount}/></div>
-    {notice&&<div className="music-notice" role="status">
-      <p>{t.musicUnavailable}</p>
-      <button onClick={toggle}>{t.listen}</button>
-      <button onClick={()=>setNotice(false)}>{t.close}</button>
-    </div>}
   </div>
 }
 
