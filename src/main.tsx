@@ -6,6 +6,7 @@ import type { Language } from './copy'
 import { googleCalendarLink, hindiCalendar, whatsappLink } from './logic'
 import { Countdown, Icon, Music, Scratch, GlowTrace } from './interactions'
 import { EventExperience } from './eventExperiences'
+import { FallingStars } from './FallingStars'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import '@fontsource/cormorant-garamond/latin-500-italic.css'
@@ -128,6 +129,7 @@ function App() {
   }
 
   return <>
+    <FallingStars/>
     <GlowTrace/>
     <div className="floating-controls">
       <Music t={t} active={entered}/>

@@ -135,7 +135,7 @@ export function Icon({name,size=20,muted=false}:{name:IconName;size?:number;mute
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}{muted&&<path d="M3 3l18 18" strokeWidth="2"/>}</svg>
 }
 
-type Player = {playVideo:()=>void; pauseVideo:()=>void; destroy:()=>void}
+type Player = {playVideo:()=>void; pauseVideo:()=>void; destroy:()=>void; getIframe:()=>HTMLIFrameElement}
 type YTEvent = {data:number; target:Player}
 type YTAPI = {Player: new (id:string,options:{videoId:string;width:number;height:number;playerVars:Record<string,number|string>;events:{onReady:(e:YTEvent)=>void;onStateChange:(e:YTEvent)=>void;onError:()=>void;onAutoplayBlocked:()=>void}})=>Player}
 declare global { interface Window { YT?:YTAPI; onYouTubeIframeAPIReady?:()=>void } }
@@ -180,30 +180,41 @@ function EmbeddedMusic({t,active}:{t:typeof copy.en;active:boolean}) {
   const mount=useRef<HTMLDivElement>(null)
   const wanted=useRef(false)
   const ready=useRef(false)
+  const initialize=useRef<()=>void>(()=>{})
   const timeout=useRef<ReturnType<typeof setTimeout>|null>(null)
   const [state,setState]=useState<'off'|'loading'|'on'|'blocked'>('off')
   const [notice,setNotice]=useState(false)
   const clear=()=>{if(timeout.current) clearTimeout(timeout.current)}
   useEffect(()=>{
     let disposed=false
-    const fail=()=>{if(disposed) return;clear();setState('blocked');setNotice(true)}
+    const fail=()=>{
+      if(disposed || !wanted.current) return
+      clear();wanted.current=false;setState('blocked');setNotice(true)
+    }
     const enter=()=>{
       wanted.current=true
       setState('loading')
-      if(/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-        (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) setNotice(true)
       if(ready.current) player.current?.playVideo()
+      else initialize.current()
       timeout.current=setTimeout(fail,12000)
     }
     const init=()=>{
-      if(disposed || !window.YT || !mount.current || player.current) return
+      if(disposed || !wanted.current || !window.YT || !mount.current || player.current) return
       const target=document.createElement('div')
       target.id='wedding-youtube-player'
       mount.current.replaceChildren(target)
       player.current=new window.YT.Player(target.id,{
-          videoId:'5kZAKlUt9G0',width:300,height:200,playerVars:{playsinline:1,controls:1,loop:1,playlist:'5kZAKlUt9G0',origin:window.location.origin},
+          videoId:'5kZAKlUt9G0',width:300,height:200,playerVars:{playsinline:1,controls:0,fs:0,disablekb:1,loop:1,playlist:'5kZAKlUt9G0',origin:window.location.origin},
         events:{
-          onReady:e=>{ready.current=true;if(wanted.current) e.target.playVideo()},
+          onReady:e=>{
+            const iframe=e.target.getIframe()
+            iframe.setAttribute('playsinline','')
+            iframe.setAttribute('webkit-playsinline','')
+            iframe.removeAttribute('allowfullscreen')
+            iframe.setAttribute('allow','autoplay; encrypted-media')
+            ready.current=true
+            if(wanted.current) e.target.playVideo()
+          },
           onStateChange:e=>{
               handlePlaybackState(e.data,wanted.current,e.target,
                 ()=>{clear();setState('on')},
@@ -213,6 +224,7 @@ function EmbeddedMusic({t,active}:{t:typeof copy.en;active:boolean}) {
         }
       })
     }
+    initialize.current=init
     window.addEventListener('wedding-enter',enter)
     if(window.YT?.Player) init()
     else {
@@ -235,21 +247,24 @@ function EmbeddedMusic({t,active}:{t:typeof copy.en;active:boolean}) {
     if(state==='on' || state==='loading'){
       wanted.current=false;player.current?.pauseVideo();clear();setState('off');setNotice(false)
     } else if(ready.current && player.current){
-      wanted.current=true;setState('loading');setNotice(true);player.current.playVideo()
+      wanted.current=true;setState('loading');setNotice(false);player.current.playVideo()
       timeout.current=setTimeout(()=>{wanted.current=false;setState('blocked');setNotice(true)},8000)
-    } else setNotice(true)
+    } else {
+      wanted.current=true;setState('loading');setNotice(false);initialize.current()
+      timeout.current=setTimeout(()=>{wanted.current=false;setState('blocked');setNotice(true)},8000)
+    }
   }
   return <div className="music-control">
     <button className={'float-button music-button '+(state==='on'?'playing':'')} onClick={toggle} disabled={!active}
       aria-label={t.music+' · '+(state==='on'?t.on:t.off)} aria-pressed={state==='on'} title={t.music+' · '+(state==='on'?t.on:t.off)}>
       <Icon name="music" size={21} muted={state!=='on'}/>
     </button>
-    <div className={notice?'inline-player':'hidden-player'} aria-hidden={!notice} inert={!notice}>
-      {notice&&<div className="inline-player-header"><span>{t.music}</span>
-        <button onClick={()=>setNotice(false)}>{t.close}</button></div>}
-      <div ref={mount}/>
-      {notice&&state==='blocked'&&<p role="status">{ready.current?t.musicTap:t.musicUnavailable}</p>}
-    </div>
+    <div className="hidden-player" aria-hidden="true" inert><div ref={mount}/></div>
+    {notice&&<div className="music-notice" role="status">
+      <p>{t.musicUnavailable}</p>
+      <button onClick={toggle}>{t.listen}</button>
+      <button onClick={()=>setNotice(false)}>{t.close}</button>
+    </div>}
   </div>
 }
 
