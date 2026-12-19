@@ -1,0 +1,229 @@
+/* Section-specific ornaments replace the former repeated meadow. */
+.hero .hero-kicker{text-transform:none;letter-spacing:.16em}
+.opening-art i{width:clamp(110px,24vw,360px);background-image:url('/art/cover-ornament.svg');aspect-ratio:360/226}
+.opening-art i:nth-child(3),.opening-art i:nth-child(4){aspect-ratio:360/226}
+.closing{background:radial-gradient(ellipse at 50% 25%,#39725a,#17483e 60%,#0d332f)}
+.closing:after,.venue-section:before{
+  content:"";position:absolute;bottom:0;left:0;width:100%;height:clamp(65px,11vw,155px);
+  background:url('/art/floral-border.svg') center bottom/auto 100% repeat-x;pointer-events:none;opacity:.65;
+}
+.closing:after{z-index:-1;opacity:.42}
+.venue-section{
+  background:linear-gradient(180deg,#242c46 0%,#254c48 24%,#346451 66%,#713049 100%);
+  padding-bottom:25px;
+}
+.venue-section:before{inset:auto 0 0;height:clamp(70px,12vw,175px);opacity:.75;z-index:0}
+.venue-landscape{
+  background:radial-gradient(ellipse at 50% 45%,#e9ad632c,transparent 48%),url('/art/venue-frame.svg') center center/auto 100% no-repeat;
+  opacity:1;
+}
+.venue-section:after{inset:12px;border-radius:22px;box-shadow:inset 0 0 28px #cda36322}
+.venue-inner{justify-content:center;min-height:0}
+.venue-inner:after{display:none}
+.venue-panel{
+  width:min(580px,100%);min-width:0;text-align:center;
+  padding:clamp(22px,4vw,45px);border-radius:22px;
+  background:#173f3cf2;
+}
+.venue-panel address{overflow-wrap:anywhere;line-height:1.65;font-size:clamp(15px,1.7vw,18px)}
+.venue-panel .primary-button{max-width:100%;white-space:normal}
+.event-info{text-align:center}
+.event-badge,.event-venue{justify-content:center}
+.event-experience{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;
+  border-top:1px solid #c6955855;margin-top:16px;padding-top:15px;
+}
+.experience-button,.vow-navigation button,.text-button{
+  border:1px solid #c99b5e;color:#ffe4aa;background:#60344a;border-radius:22px;
+  min-height:42px;padding:8px 15px;font-size:14px;font-weight:700;
+}
+.experience-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+.experience-button:hover,.vow-navigation button:hover:not(:disabled),.text-button:hover{background:#85435d}
+.experience-button span{font-size:19px;color:#f3c470}
+@media(max-width:959px){
+  .timeline{max-width:580px;margin:34px auto 0;padding:0 8px}
+  .timeline .vine-track{left:50%;right:auto;transform:translateX(-50%);width:38px}
+  .timeline-row,.timeline-row.row-1{display:block;padding:0;margin:0 0 38px}
+  .day-marker{display:flex;justify-content:center;align-items:center;width:fit-content;max-width:100%;
+    margin:0 auto 28px;padding:6px 10px;background:#23444e;border:1px solid #c9985d;border-radius:20px;text-align:center}
+  .day-marker strong{font-size:clamp(16px,4.2vw,23px)}
+  .timeline .event-card,.timeline .row-1 .event-card{
+    display:block;width:100%;max-width:540px;margin:0 auto;z-index:1;
+  }
+  .timeline .event-card:before,.timeline .row-1 .event-card:before{
+    top:-19px;left:50%;right:auto;transform:translate(-50%,-50%);
+    width:27px;height:27px;font-size:16px;
+  }
+  .event-art-stage{display:block;border-radius:15px 15px 0 0}
+  .event-art-stage img{width:100%;height:auto;transform:none}
+  .event-info{padding:18px clamp(13px,4vw,25px) 22px}
+  .venue-inner{align-items:center}
+}
+@media(max-width:520px){
+  .opening-art i{width:clamp(85px,32vw,165px)}
+  .section-inner{padding-left:16px;padding-right:16px}
+  .venue-inner{padding:48px 16px}
+  .venue-panel{padding:22px 15px}
+  .venue-panel h2{font-size:clamp(31px,9vw,42px)}
+  .venue-panel h3{font-size:clamp(23px,6.5vw,31px)}
+  .venue-panel address{font-size:15px}
+  .venue-landscape{
+    background:radial-gradient(ellipse at 50% 45%,#e9ad632c,transparent 55%),
+      url('/art/venue-spray.svg') left bottom/95px auto no-repeat,
+      url('/art/venue-spray.svg') right bottom/95px auto no-repeat;
+  }
+  .timeline{padding:0 3px}
+  .event-info h3{overflow-wrap:break-word}
+  .family-grid,.contacts{gap:9px}
+  .family-grid{grid-template-columns:1fr;max-width:350px}
+  .family-panel,.contact-card{min-width:0;overflow-wrap:anywhere}
+  .floating-controls{right:max(9px,env(safe-area-inset-right));bottom:max(9px,env(safe-area-inset-bottom))}
+  .rsvp-form .primary-button{justify-self:stretch}
+}
+html{scroll-behavior:auto;scroll-padding-bottom:72px}
+/* Content stays readable even before the scroll animation runs. */
+.will-reveal{opacity:1;transform:none}
+.will-reveal.shown{animation:section-arrive .55s ease both}
+@keyframes section-arrive{from{opacity:.72;transform:translateY(10px)}to{opacity:1;transform:none}}
+.floating-controls{
+  position:fixed;top:auto;left:auto;right:max(10px,env(safe-area-inset-right));
+  bottom:max(10px,env(safe-area-inset-bottom));width:auto;min-height:0;padding:0;
+  display:flex;flex-direction:row;align-items:center;gap:7px;background:none;border:0;box-shadow:none;
+}
+.experience-action{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;min-height:42px}
+.button-ornament{width:clamp(24px,7vw,36px);height:clamp(24px,7vw,36px);flex:none;overflow:visible}
+.experience-action .experience-button{min-width:0;padding:7px 12px;line-height:1.2}
+.diya-ornament .ornament-halo,.diya-ornament .ornament-flame{opacity:0;transition:opacity .25s}
+.experience-0.is-active .ornament-halo,.experience-0.is-active .ornament-flame{opacity:1}
+.experience-0.is-active .ornament-flame{transform-origin:24px 27px;animation:lamp-flicker .8s ease-in-out infinite alternate}
+@keyframes lamp-flicker{from{transform:rotate(-5deg) scaleY(.93)}to{transform:rotate(4deg) scaleY(1.08)}}
+.experience-2.is-active .dhol-ornament{animation:drum-beat .32s ease-in-out infinite alternate}
+.experience-2.is-active .dhol-ornament:last-child{animation-delay:-.16s}
+@keyframes drum-beat{from{transform:rotate(-5deg) translateY(1px)}to{transform:rotate(5deg) translateY(-2px)}}
+.vow-reader{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px}
+.vow-reader button{
+  flex:none;width:32px;height:36px;border:1px solid #c99b5e;border-radius:18px;
+  color:#ffe4aa;background:#60344a;font-size:23px;line-height:1;
+}
+.vow-reader button:disabled{opacity:.45;cursor:default}
+.vow-text{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:1px}
+.vow-text span{font:600 clamp(11px,3.6vw,16px)/1.35 "Noto Serif Devanagari",serif;color:#ffe0a1;white-space:nowrap}
+.vow-text small{font-size:11px;color:#efc585;line-height:1.2}
+.experience-status{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;
+}
+.celebration-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
+.experience-2>.experience-button{min-height:36px;padding:6px 12px;font-size:13px}
+@media(prefers-reduced-motion:reduce){
+  .experience-0.is-active .ornament-flame,.experience-2.is-active .dhol-ornament{animation:none}
+}
+
+/* Keep the transparent monogram at its natural aspect ratio. */
+.official-logo{height:auto;aspect-ratio:auto;background:none;border:0;box-shadow:none}
+.hero-content .hero-medallion{margin-bottom:clamp(12px,2.5vh,26px)}
+.invite-medallion,.closing-medallion{display:block;margin-left:auto;margin-right:auto}
+
+/* Each arch follows the colours of its ceremony illustration. */
+.event-0{--card-top:#923b50;--card-bottom:#57283d;--card-edge:#e7a864;--card-ink:#ffe0a1}
+.event-1{--card-top:#a85519;--card-bottom:#74351d;--card-edge:#f0b94e;--card-ink:#ffe4a2}
+.event-2{--card-top:#783765;--card-bottom:#432456;--card-edge:#dc91b3;--card-ink:#ffe1ad}
+.event-3{--card-top:#28655f;--card-bottom:#193e46;--card-edge:#83c2ae;--card-ink:#ffe1a5}
+.event-4{--card-top:#a14738;--card-bottom:#672738;--card-edge:#efaa69;--card-ink:#ffe1a4}
+.event-5{--card-top:#34704f;--card-bottom:#1b443d;--card-edge:#a7c67d;--card-ink:#ffe3a6}
+.timeline .event-card{
+  border:1px solid var(--card-edge);border-radius:45% 45% 16px 16px / 38px 38px 16px 16px;
+  background:linear-gradient(160deg,var(--card-top),var(--card-bottom) 80%);
+  box-shadow:0 9px 25px #15152966,inset 0 0 0 3px #f5cb7833;
+}
+.timeline .event-art-stage{
+  border-radius:45% 45% 0 0 / 38px 38px 0 0;
+  background:radial-gradient(ellipse at 50% 45%,var(--stage-light),var(--stage-dark));
+  padding-top:0;
+}
+.event-info{container-type:inline-size}
+.event-info h3{color:var(--card-ink);font-size:clamp(19px,6.8cqw,38px);line-height:1.18}
+.event-0 .event-info h3{font-size:clamp(14px,5.4cqw,30px)}
+.event-info h3,.event-badge span,.event-badge time{white-space:nowrap}
+.event-info .event-venue,.venue-panel a:not(.primary-button){color:var(--card-ink,#f1c789);text-decoration:none;}
+.event-venue svg{flex:none}
+.venue-panel h3 a,.venue-panel address a{color:inherit!important}
+.vow-reader{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:6px}
+.vow-text{width:100%;min-height:42px}
+.vow-text span{font:600 clamp(11px,3.7cqw,16px)/1.35 var(--display)}
+.vow-text span:lang(hi){font-family:"Noto Serif Devanagari",serif}
+.experience-2 .dhol-ornament{animation:drum-beat .45s ease-in-out 3 alternate}
+@media(max-width:350px){
+  .event-info h3{white-space:normal}
+  .event-0 .event-info h3{font-size:clamp(13px,5.1cqw,17px);white-space:nowrap}
+  .vow-text span{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  .experience-2 .dhol-ornament{animation:none}
+}
+
+/* A continuous field of colour under the translucent sections. */
+.main-content{
+  position:relative;isolation:isolate;
+  background:linear-gradient(180deg,#663229 0%,#60283f 17%,#402746 34%,#233d4b 51%,#25483f 69%,#542d43 84%,#21473b 100%);
+}
+.main-content:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 35%,hsl(var(--ambient-hue,24) 55% 38% / .24),transparent 72%);
+  transition:background-color .5s ease;
+}
+.main-content .ornate-section{background:transparent;border:0}
+.main-content .invocation{background:radial-gradient(ellipse at 35% 45%,#ca762b55,transparent 72%)}
+.main-content .invitation{background:radial-gradient(ellipse at 65% 45%,#b94b7155,transparent 72%)}
+.main-content .date-section{background:radial-gradient(ellipse at 45% 45%,#92517c55,transparent 72%)}
+.main-content .events{background:radial-gradient(ellipse at 55% 42%,#40877e33,transparent 72%)}
+.main-content .venue-section{background:radial-gradient(ellipse at 50% 48%,#53815a55,transparent 72%)}
+.main-content .rsvp-section{background:radial-gradient(ellipse at 50% 45%,#ae567044,transparent 72%)}
+.main-content .closing{background:radial-gradient(ellipse at 50% 45%,#4f825c55,transparent 72%)}
+.venue-section:after{border:0;box-shadow:none}
+
+/* Shared, symmetrical card corners and spacing. */
+.timeline .event-card,.family-panel,.contact-card,.venue-panel,.rsvp-form,.scratch-frame{
+  --card-radius:22px;--card-padding:clamp(18px,2.6vw,36px);
+  border-radius:var(--card-radius);
+}
+.timeline .event-art-stage{
+  margin:var(--card-padding) var(--card-padding) 0;padding:0;border-radius:12px;
+}
+.timeline .event-info,.family-panel,.contact-card,.venue-panel,.rsvp-form{
+  padding:var(--card-padding);
+}
+.timeline .event-info{padding-top:var(--card-padding)}
+.event-experience{margin-top:12px;padding-top:12px}
+.timeline .event-card:after{
+  content:"";position:absolute;inset:5px;border:1px solid var(--card-edge);
+  border-radius:calc(var(--card-radius) - 5px);opacity:.35;pointer-events:none;
+}
+.venue-panel{
+  width:min(740px,100%);
+}
+.venue-panel address{font-size:clamp(16px,1.8vw,20px);line-height:1.75;overflow-wrap:break-word}
+.venue-panel .primary-button{margin-top:5px}
+*{text-decoration:none!important}
+a:hover,button:hover{ text-decoration:none!important }
+
+/* Foreground foliage travels a little farther than the painted artwork. */
+.flora-left,.flora-right,.date-parrot{translate:0 var(--depth,0px)}
+.venue-landscape{inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);translate:0 calc(var(--depth,0px) * .35)}
+.section-heading.shown h2,.invocation-copy.shown h2,.venue-panel.shown h2{
+  animation:heading-arrive .8s ease both;
+}
+.timeline .event-card.shown:after{animation:gold-border 6s ease-in-out infinite alternate}
+@keyframes heading-arrive{from{opacity:.75;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes gold-border{from{opacity:.25}to{opacity:.5}}
+h2:lang(en){font-style:italic;font-weight:500}
+@media(max-width:759px){
+  .timeline .event-card.shown:after{animation:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .main-content:before{transition:none}
+  .flora-left,.flora-right,.date-parrot,.venue-landscape{translate:none}
+  .section-heading.shown h2,.invocation-copy.shown h2,.venue-panel.shown h2,
+  .timeline .event-card.shown:after{animation:none}
+}
+

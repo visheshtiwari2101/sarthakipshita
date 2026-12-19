@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sarthak Ipshita//Wedding Invitation//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:sarthak-ipshita-20270201@wedding-invitation
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270203
+SUMMARY:Sarthak & Ipshita Wedding
+LOCATION:Kalyanam Hotel and Resort\, Old AB Road\, Infront of SD Bansal Col
+ lege\, Umariya\, Mhow\, Indore\, Madhya Pradesh 453441
+DESCRIPTION:All times IST (Asia/Kolkata).\n01 Feb: Ganesh Pujan\, Mandap an
+ d Mamera 10:00 AM\; Haldi Carnival 02:00 PM\; Sangeet 07:30 PM\n02 Feb: Va
+ r Nikaasi 09:30 AM\; Shubh Lagn 12:25 PM\; Reception 07:00 PM\n#IpshiGotSa
+ rtified
+END:VEVENT
+END:VCALENDAR
