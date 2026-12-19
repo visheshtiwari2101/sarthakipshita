@@ -1,7 +1,7 @@
 export const copy = {
   en: {
     invitation: 'Wedding invitation', language: 'Language', languageName: 'English', music: 'Music', off: 'Paused', on: 'Playing',
-    musicUnavailable: 'Music cannot play here. You can listen on YouTube.', listen: 'Listen on YouTube', close: 'Close',
+    musicUnavailable: 'The music player could not start. Please check your connection and try again.', musicTap: 'Tap play in the player if music does not start.', listen: 'Play music', close: 'Close',
     heroTitle1: 'Sarthak', heroTitle2: 'Ipshita',
     heroIntro: 'With our families’ blessings and hearts full of joy, we invite you to celebrate the beginning of our life together.',
     enter: 'Open the invitation', heroFoot: 'With love, from our families', heroArt: 'Official Sarthak and Ipshita wedding logo',
@@ -18,7 +18,7 @@ export const copy = {
     google: 'Google Calendar', apple: 'Apple Calendar',
     timelineEyebrow: 'The wedding festivities', timelineTitle: 'Our days of celebration',
     timelineText: 'From the first prayer to the last dance, each gathering holds a little of our story. We would love to share every moment with you.',
-    day: 'Day', dates: ['Monday, 01 February 2027','Tuesday, 02 February 2027'], venueLabel: 'Venue', timeLabel: 'Time',
+    day: 'Day', dates: ['Monday, 01 February 2027','Tuesday, 02 February 2027'], venueLabel: 'Venue', dateLabel: 'Date', timeLabel: 'Time',
     names: ['Ganesh Pujan, Mandap and Mamera','Haldi Carnival','Sangeet','Var Nikaasi','Shubh Lagn','Reception'],
     descriptions: [
       'We begin with prayers to Lord Ganesha, the mandap ceremony and the loving gifts of Mamera.',
@@ -39,7 +39,7 @@ export const copy = {
   },
   hi: {
     invitation: 'विवाह निमंत्रण', language: 'भाषा', languageName: 'हिंदी', music: 'संगीत', off: 'विराम', on: 'चल रहा है',
-    musicUnavailable: 'यहाँ संगीत नहीं चल पा रहा है। आप इसे यूट्यूब पर सुन सकते हैं।', listen: 'यूट्यूब पर सुनें', close: 'बंद करें',
+    musicUnavailable: 'संगीत प्लेयर शुरू नहीं हो पाया। कृपया अपना कनेक्शन जाँचकर फिर प्रयास करें।', musicTap: 'संगीत शुरू न हो तो प्लेयर में चलाएँ बटन दबाएँ।', listen: 'संगीत चलाएँ', close: 'बंद करें',
     heroTitle1: 'सार्थक', heroTitle2: 'इप्शिता',
     heroIntro: 'परिवार के आशीर्वाद और हर्ष से भरे मन के साथ, हम आपको अपने नए जीवन की सुंदर शुरुआत का उत्सव मनाने के लिए आमंत्रित करते हैं।',
     enter: 'निमंत्रण खोलें', heroFoot: 'परिवार की ओर से स्नेह सहित', heroArt: 'सार्थक और इप्शिता का आधिकारिक विवाह चिह्न',
@@ -56,7 +56,7 @@ export const copy = {
     google: 'गूगल कैलेंडर', apple: 'ऐपल कैलेंडर',
     timelineEyebrow: 'विवाह के समारोह', timelineTitle: 'हमारे उत्सव के दिन',
     timelineText: 'पहली प्रार्थना से अंतिम नृत्य तक, हर मिलन में हमारी कहानी का एक अंश है। इन सुंदर पलों में हमारे साथ ज़रूर जुड़िए।',
-    day: 'दिन', dates: ['सोमवार, 01 फरवरी 2027','मंगलवार, 02 फरवरी 2027'], venueLabel: 'स्थान', timeLabel: 'समय',
+    day: 'दिन', dates: ['सोमवार, 01 फरवरी 2027','मंगलवार, 02 फरवरी 2027'], venueLabel: 'स्थान', dateLabel: 'तिथि', timeLabel: 'समय',
     names: ['गणेश पूजन, मंडप और मामेरा','हल्दी उत्सव','संगीत','वर निकासी','शुभ लग्न','रिसेप्शन'],
     descriptions: [
       'श्री गणेश की आराधना, मंडप की रस्म और मामेरा के स्नेहपूर्ण उपहारों से हम उत्सव आरंभ करेंगे।',

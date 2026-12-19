@@ -4,7 +4,7 @@ import type { FormEvent } from 'react'
 import { copy, eventDates, hindiTimes, maps, times } from './copy'
 import type { Language } from './copy'
 import { googleCalendarLink, hindiCalendar, whatsappLink } from './logic'
-import { Countdown, Icon, Music, Scratch, PetalPointer } from './interactions'
+import { Countdown, Icon, Music, Scratch, GlowTrace } from './interactions'
 import { EventExperience } from './eventExperiences'
 import '@fontsource/cormorant-garamond/latin-500.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
@@ -45,7 +45,6 @@ function App() {
   const timeline=useRef<HTMLDivElement>(null)
   const vine=useRef<HTMLDivElement>(null)
   const vineBloom=useRef<HTMLDivElement>(null)
-  const petals=useRef<HTMLDivElement>(null)
   const t=copy[lang]
   const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -59,23 +58,9 @@ function App() {
     window.scrollTo(0,0)
   },[])
 
-  const shower=(count=10)=>{
-    if(reduced() || !petals.current) return
-    for(let i=0;i<count;i++){
-      const p=document.createElement('i')
-      p.className='petal '+(i%3===0?'petal-flower':'')
-      p.style.left=(Math.random()*100)+'%'
-      p.style.setProperty('--drift',(Math.random()*150-75)+'px')
-      p.style.setProperty('--petal-color',['#f2ad42','#e76d83','#f9db99','#d55c72'][Math.floor(Math.random()*4)])
-      p.style.setProperty('--duration',(2.8+Math.random()*1.8)+'s')
-      p.style.animationDelay=(Math.random()*.4)+'s'
-      petals.current.appendChild(p)
-      p.addEventListener('animationend',()=>p.remove(),{once:true})
-    }
-  }
   useEffect(()=>{
     if(!entered) return
-    let frame=0,lastY=window.scrollY,travel=0,lastSpawn=0
+    let frame=0
     const sections=Array.from(document.querySelectorAll<HTMLElement>('.main-content .ornate-section'))
     const reduceMotion=reduced()
     const update=()=>{
@@ -109,9 +94,6 @@ function App() {
       })
     }
     const scroll=()=>{
-      const y=window.scrollY
-      travel+=Math.abs(y-lastY);lastY=y
-      if(travel>480 && Date.now()-lastSpawn>1800){shower(4);travel=0;lastSpawn=Date.now()}
       if(!frame) frame=requestAnimationFrame(update)
     }
     const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
@@ -127,14 +109,14 @@ function App() {
   },[entered])
 
   const enter=()=>{
+    window.dispatchEvent(new Event('wedding-enter'))
     setEntered(true)
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       window.scrollTo({top:0,behavior:'instant'})
       main.current?.focus({preventScroll:true})
-      shower(12)
     }))
   }
-  const reveal=()=>{setRevealed(true);shower(18)}
+  const reveal=()=>setRevealed(true)
   const submit=(e:FormEvent)=>{
     e.preventDefault()
     const next={name:!name.trim(),attendance:!attendance}
@@ -146,15 +128,14 @@ function App() {
   }
 
   return <>
-    <div className="petal-layer" ref={petals} aria-hidden="true"/>
-    <PetalPointer/>
+    <GlowTrace/>
     <div className="floating-controls">
+      <Music t={t} active={entered}/>
       <div className={'language-toggle '+(lang==='hi'?'is-hindi':'')} role="group" aria-label={t.language}>
         <span className="language-indicator" aria-hidden="true"/>
         <button type="button" lang="en" aria-pressed={lang==='en'} onClick={()=>setLang('en')}>English</button>
         <button type="button" lang="hi" aria-pressed={lang==='hi'} onClick={()=>setLang('hi')}>हिंदी</button>
       </div>
-      <Music t={t} active={entered}/>
     </div>
 
     {!entered&&<section className="hero" id="opening">
@@ -237,11 +218,11 @@ function App() {
                     <img className="parallax-art" src={art+(i===3?'var-nikaasi-fireworks.svg':'event-'+(i+1)+'.svg')} alt="" decoding="async"/>
                   </div>
                   <div className="event-info">
-                    <div className="event-badge">
-                      <span><Icon name="calendar" size={17}/>{t.dates[day]}</span>
+                    <div className="event-schedule">
+                      <time dateTime={eventDates[i].slice(0,10)}>{t.dates[day]}</time>
                       <time dateTime={eventDates[i]}>{lang==='hi'?hindiTimes[i]:times[i]}</time>
                     </div>
-                    <h3>{event}</h3><p>{t.descriptions[i]}</p>
+                    <h3>{event}</h3>
                     <a className="event-venue" href={maps} target="_blank" rel="noreferrer"><Icon name="pin" size={17}/>{t.venueName}</a>
                     <EventExperience index={i} lang={lang}/>
                   </div>
@@ -289,9 +270,9 @@ function App() {
 
       <footer className="closing ornate-section">
         <div className="section-inner closing-inner scroll-reveal">
-          <div className="eyebrow">{t.contactEyebrow}</div><h2>{t.contactTitle}</h2><p className="lead">{t.contactText}</p>
+          <div className="eyebrow">{t.contactEyebrow}</div><p className="lead">{t.contactText}</p>
           <div className="contacts">{contacts.map((person,i)=><div className="contact-card" key={person.name}>
-            <small>{i===0?t.groom:t.bride}</small><h3>{t.personNames[i]}</h3>
+            <h3>{t.personNames[i]}</h3>
             <a href={'tel:+91'+person.phone}><Icon name="phone" size={17}/>+91 {person.phone}</a>
             <a href={'https://wa.me/91'+person.phone} target="_blank" rel="noreferrer"><Icon name="chat" size={17}/>{t.whatsapp}</a>
             <a href={person.instagram} target="_blank" rel="noreferrer"><Icon name="instagram" size={17}/>@{person.handle}</a>

@@ -1,43 +1,122 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import { copy, musicUrl } from './copy'
+import { copy } from './copy'
 import { remainingTime } from './logic'
 import { handlePlaybackState } from './musicPlayback'
 
-export function PetalPointer() {
-  const layer=useRef<HTMLDivElement>(null)
+export function GlowTrace() {
+  const layer=useRef<HTMLCanvasElement>(null)
   useEffect(()=>{
-    const host=layer.current
-    if(!host) return
+    const canvas=layer.current
+    const ctx=canvas?.getContext('2d')
+    if(!canvas || !ctx) return
     const motion=window.matchMedia('(prefers-reduced-motion: reduce)')
-    let last=0,px=0,py=0
-    const release=(x:number,y:number)=>{
-      const petal=document.createElement('i')
-      petal.className='pointer-petal'
-      petal.style.left=x+'px';petal.style.top=y+'px'
-      petal.style.setProperty('--petal-color',['#ed8b9c','#f5c568','#ce6c9b','#f8dda1'][Math.floor(Math.random()*4)])
-      host.appendChild(petal)
-      const animation=petal.animate([
-        {transform:'translate(-50%,-50%) scale(.65) rotate(0deg)',opacity:.85},
-        {transform:'translate(calc(-50% + '+(Math.random()*42-21)+'px), '+(22+Math.random()*32)+'px) scale(.25) rotate('+(100+Math.random()*180)+'deg)',opacity:0}
-      ],{duration:700+Math.random()*350,easing:'cubic-bezier(.2,.65,.4,1)',fill:'forwards'})
-      animation.onfinish=()=>petal.remove()
+    const sprite=document.createElement('canvas')
+    sprite.width=sprite.height=48
+    const brush=sprite.getContext('2d')
+    if(!brush) return
+    const halo=brush.createRadialGradient(24,24,0,24,24,23)
+    halo.addColorStop(0,'rgba(255,255,235,1)')
+    halo.addColorStop(.13,'rgba(255,231,162,.85)')
+    halo.addColorStop(.42,'rgba(255,191,89,.3)')
+    halo.addColorStop(1,'rgba(255,178,66,0)')
+    brush.fillStyle=halo
+    brush.fillRect(0,0,48,48)
+    brush.fillStyle='#fff8df'
+    brush.beginPath()
+    brush.moveTo(24,7)
+    brush.quadraticCurveTo(25,22,36,24)
+    brush.quadraticCurveTo(25,25,24,41)
+    brush.quadraticCurveTo(23,26,12,24)
+    brush.quadraticCurveTo(23,23,24,7)
+    brush.fill()
+    type Spark={x:number;y:number;vx:number;vy:number;born:number;life:number;size:number;phase:number}
+    let sparks:Spark[]=[]
+    let frame=0,scrollY=window.scrollY,lastTouch=-Infinity
+    let width=0,height=0
+    let anchor={x:window.innerWidth/2,y:window.innerHeight/2}
+    let previous:{x:number;y:number;t:number}|null=null
+    const resize=()=>{
+      width=window.innerWidth;height=window.innerHeight
+      const scale=Math.min(window.devicePixelRatio||1,1.5)
+      canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale)
+      ctx.setTransform(scale,0,0,scale,0,0)
+      sparks=[]
     }
-    const move=(e:PointerEvent)=>{
-      if(motion.matches || e.pointerType!=='mouse') return
+    const draw=()=>{
+      frame=0
       const now=performance.now()
-      if(now-last<45 || Math.hypot(e.clientX-px,e.clientY-py)<9) return
-      last=now;px=e.clientX;py=e.clientY
-      release(px,py)
+      ctx.clearRect(0,0,width,height)
+      if(motion.matches) sparks=[]
+      sparks=sparks.filter(p=>now-p.born<p.life)
+      for(const p of sparks){
+        const age=now-p.born,progress=age/p.life
+        const twinkle=.65+.35*Math.sin(age*.018+p.phase)
+        ctx.globalAlpha=Math.max(0,(1-progress)*twinkle*.85)
+        const size=p.size*(1-progress*.4)
+        ctx.drawImage(sprite,p.x+p.vx*age/1000-size/2,p.y+p.vy*age/1000-size/2,size,size)
+      }
+      ctx.globalAlpha=1
+      if(sparks.length) frame=requestAnimationFrame(draw)
     }
-    const touch=(e:PointerEvent)=>{
-      if(!motion.matches && e.pointerType==='touch') release(e.clientX,e.clientY)
+    const add=(x:number,y:number)=>{
+      if(motion.matches) return
+      const now=performance.now()
+      const prev=previous && now-previous.t<160 &&
+        Math.hypot(x-previous.x,y-previous.y)<120 ? previous : null
+      const distance=prev?Math.hypot(x-prev.x,y-prev.y):0
+      if(prev && distance<4) return
+      const count=Math.min(6,Math.max(2,Math.ceil(distance/9)))
+      for(let i=0;i<count;i++){
+        const f=(i+Math.random())/count
+        sparks.push({
+          x:(prev?prev.x+(x-prev.x)*f:x)+(Math.random()-.5)*10,
+          y:(prev?prev.y+(y-prev.y)*f:y)+(Math.random()-.5)*10,
+          vx:(Math.random()-.5)*24,vy:(Math.random()-.5)*24,
+          born:now,life:420+Math.random()*380,size:7+Math.random()*13,
+          phase:Math.random()*Math.PI*2
+        })
+      }
+      const limit=width<760?55:95
+      if(sparks.length>limit) sparks.splice(0,sparks.length-limit)
+      previous={x,y,t:now}
+      if(!frame) frame=requestAnimationFrame(draw)
     }
+    const move=(e:PointerEvent)=>{if(e.pointerType==='mouse') anchor={x:e.clientX,y:e.clientY}}
+    const touch=(e:TouchEvent)=>{
+      const p=e.touches[0]
+      if(!p) return
+      lastTouch=performance.now()
+      anchor={x:p.clientX,y:p.clientY}
+      add(anchor.x,anchor.y)
+    }
+    const scroll=()=>{
+      const y=window.scrollY,delta=y-scrollY
+      scrollY=y
+      if(!delta || performance.now()-lastTouch<150) return
+      const next=anchor.y-delta*.5
+      if(next<8 || next>height-8){
+        previous=null
+        anchor.y=height/2
+      } else anchor.y=next
+      add(anchor.x,anchor.y)
+    }
+    resize()
+    window.addEventListener('resize',resize)
+    window.addEventListener('scroll',scroll,{passive:true})
     window.addEventListener('pointermove',move,{passive:true})
-    window.addEventListener('pointerdown',touch,{passive:true})
-    return ()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerdown',touch);host.replaceChildren()}
+    window.addEventListener('touchstart',touch,{passive:true})
+    window.addEventListener('touchmove',touch,{passive:true})
+    return ()=>{
+      window.removeEventListener('resize',resize)
+      window.removeEventListener('scroll',scroll)
+      window.removeEventListener('pointermove',move)
+      window.removeEventListener('touchstart',touch)
+      window.removeEventListener('touchmove',touch)
+      cancelAnimationFrame(frame)
+    }
   },[])
-  return <div className="pointer-layer" ref={layer} aria-hidden="true"/>
+  return <canvas className="glow-trace" ref={layer} aria-hidden="true"/>
 }
 
 type IconName = 'arrow'|'music'|'calendar'|'pin'|'phone'|'chat'|'instagram'|'globe'|'check'
@@ -58,43 +137,83 @@ export function Icon({name,size=20,muted=false}:{name:IconName;size?:number;mute
 
 type Player = {playVideo:()=>void; pauseVideo:()=>void; destroy:()=>void}
 type YTEvent = {data:number; target:Player}
-type YTAPI = {Player: new (id:string,options:{videoId:string;playerVars:Record<string,number|string>;events:{onReady:(e:YTEvent)=>void;onStateChange:(e:YTEvent)=>void;onError:()=>void;onAutoplayBlocked:()=>void}})=>Player}
+type YTAPI = {Player: new (id:string,options:{videoId:string;width:number;height:number;playerVars:Record<string,number|string>;events:{onReady:(e:YTEvent)=>void;onStateChange:(e:YTEvent)=>void;onError:()=>void;onAutoplayBlocked:()=>void}})=>Player}
 declare global { interface Window { YT?:YTAPI; onYouTubeIframeAPIReady?:()=>void } }
 
 export function Music({t,active}:{t:typeof copy.en;active:boolean}) {
+  const source=import.meta.env.VITE_WEDDING_AUDIO_URL as string|undefined
+  return source ? <NativeMusic t={t} active={active} source={source}/> : <EmbeddedMusic t={t} active={active}/>
+}
+
+function NativeMusic({t,active,source}:{t:typeof copy.en;active:boolean;source:string}) {
+  const audio=useRef<HTMLAudioElement>(null)
+  const [playing,setPlaying]=useState(false)
+  const [failed,setFailed]=useState(false)
+  const play=()=>{
+    const el=audio.current
+    if(el) void el.play().catch(()=>{setPlaying(false);setFailed(true)})
+  }
+  useEffect(()=>{
+    const enter=()=>play()
+    window.addEventListener('wedding-enter',enter)
+    return ()=>window.removeEventListener('wedding-enter',enter)
+  },[])
+  const toggle=()=>{
+    if(audio.current && !audio.current.paused) audio.current.pause()
+    else {setFailed(false);play()}
+  }
+  return <div className="music-control">
+    <audio ref={audio} src={source} loop playsInline preload="auto"
+      onPlaying={()=>{setPlaying(true);setFailed(false)}} onPause={()=>setPlaying(false)}
+      onError={()=>{setPlaying(false);setFailed(true)}}/>
+    <button className={'float-button music-button '+(playing?'playing':'')} disabled={!active} onClick={toggle}
+      aria-label={t.music+' · '+(playing?t.on:t.off)} aria-pressed={playing}>
+      <Icon name="music" size={21} muted={!playing}/>
+    </button>
+    {failed&&<div className="music-notice" role="status"><p>{t.musicUnavailable}</p>
+      <button onClick={()=>setFailed(false)}>{t.close}</button></div>}
+  </div>
+}
+
+function EmbeddedMusic({t,active}:{t:typeof copy.en;active:boolean}) {
   const player=useRef<Player|null>(null)
   const mount=useRef<HTMLDivElement>(null)
   const wanted=useRef(false)
-  const started=useRef(false)
+  const ready=useRef(false)
   const timeout=useRef<ReturnType<typeof setTimeout>|null>(null)
   const [state,setState]=useState<'off'|'loading'|'on'|'blocked'>('off')
   const [notice,setNotice]=useState(false)
   const clear=()=>{if(timeout.current) clearTimeout(timeout.current)}
   useEffect(()=>{
-    if(!active || started.current) return
-    started.current=true
-    wanted.current=true
-    setState('loading')
-    const fail=()=>{clear();wanted.current=false;setState('blocked');setNotice(true)}
+    let disposed=false
+    const fail=()=>{if(disposed) return;clear();setState('blocked');setNotice(true)}
+    const enter=()=>{
+      wanted.current=true
+      setState('loading')
+      if(/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) setNotice(true)
+      if(ready.current) player.current?.playVideo()
+      timeout.current=setTimeout(fail,12000)
+    }
     const init=()=>{
-      if(!window.YT || !mount.current || player.current) return
+      if(disposed || !window.YT || !mount.current || player.current) return
       const target=document.createElement('div')
       target.id='wedding-youtube-player'
       mount.current.replaceChildren(target)
       player.current=new window.YT.Player(target.id,{
-          videoId:'5kZAKlUt9G0',playerVars:{playsinline:1,controls:1,loop:1,playlist:'5kZAKlUt9G0',origin:window.location.origin},
+          videoId:'5kZAKlUt9G0',width:300,height:200,playerVars:{playsinline:1,controls:1,loop:1,playlist:'5kZAKlUt9G0',origin:window.location.origin},
         events:{
-          onReady:e=>{if(wanted.current) e.target.playVideo();else e.target.pauseVideo()},
+          onReady:e=>{ready.current=true;if(wanted.current) e.target.playVideo()},
           onStateChange:e=>{
               handlePlaybackState(e.data,wanted.current,e.target,
-                ()=>{clear();setState('on');setNotice(false)},
+                ()=>{clear();setState('on')},
                 ()=>{clear();wanted.current=false;setState('off')})
           },
           onError:fail,onAutoplayBlocked:fail
         }
       })
     }
-    timeout.current=setTimeout(fail,12000)
+    window.addEventListener('wedding-enter',enter)
     if(window.YT?.Player) init()
     else {
       window.onYouTubeIframeAPIReady=init
@@ -103,13 +222,20 @@ export function Music({t,active}:{t:typeof copy.en;active:boolean}) {
       script.onerror=fail
       document.head.appendChild(script)
     }
-  },[active])
-  useEffect(()=>()=>{clear();player.current?.destroy()},[])
+    return ()=>{
+      disposed=true
+      window.removeEventListener('wedding-enter',enter)
+      clear()
+      player.current?.destroy()
+      player.current=null
+      ready.current=false
+    }
+  },[])
   const toggle=()=>{
     if(state==='on' || state==='loading'){
       wanted.current=false;player.current?.pauseVideo();clear();setState('off');setNotice(false)
-    } else if(player.current){
-      wanted.current=true;setState('loading');setNotice(false);player.current.playVideo()
+    } else if(ready.current && player.current){
+      wanted.current=true;setState('loading');setNotice(true);player.current.playVideo()
       timeout.current=setTimeout(()=>{wanted.current=false;setState('blocked');setNotice(true)},8000)
     } else setNotice(true)
   }
@@ -118,11 +244,12 @@ export function Music({t,active}:{t:typeof copy.en;active:boolean}) {
       aria-label={t.music+' · '+(state==='on'?t.on:t.off)} aria-pressed={state==='on'} title={t.music+' · '+(state==='on'?t.on:t.off)}>
       <Icon name="music" size={21} muted={state!=='on'}/>
     </button>
-    <div className="hidden-player" ref={mount} aria-hidden="true"/>
-    {notice&&<div className="music-notice" role="status"><p>{t.musicUnavailable}</p>
-      <a href={musicUrl} target="_blank" rel="noreferrer">{t.listen} ↗</a>
-      <button onClick={()=>setNotice(false)}>{t.close}</button>
-    </div>}
+    <div className={notice?'inline-player':'hidden-player'} aria-hidden={!notice} inert={!notice}>
+      {notice&&<div className="inline-player-header"><span>{t.music}</span>
+        <button onClick={()=>setNotice(false)}>{t.close}</button></div>}
+      <div ref={mount}/>
+      {notice&&state==='blocked'&&<p role="status">{ready.current?t.musicTap:t.musicUnavailable}</p>}
+    </div>
   </div>
 }
 

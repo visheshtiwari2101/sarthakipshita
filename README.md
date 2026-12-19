@@ -29,8 +29,8 @@ The production output is in `dist/`. Deploy it to a static host at the domain ro
 - `scripts/final-art.py` creates the cover ornaments, venue frame, Katha paper and final Var Nikaasi scene.
 - Each event card includes a bilingual interactive experience. The dhol rhythm is synthesized locally with Web Audio and falls back to animated notes if audio is unavailable.
 - `scripts/refine-art.py` creates the opening ornaments and replaces the Var Nikaasi scene. Run it after `build-scenes.py`.
-- The opening cover locks scrolling until the guest opens the invitation. The petal pointer supports mouse movement and lightweight touch feedback and respects reduced-motion preferences.
-- `src/main.tsx` contains the invitation and timeline. `src/interactions.tsx` contains music, scratch, countdown and pointer controls.
+- The opening cover locks scrolling until the guest opens the invitation. Brief light rays respond to scrolling and touch and respect reduced-motion preferences.
+- `src/main.tsx` contains the invitation and timeline. `src/interactions.tsx` contains music, scratch, countdown and light-ray controls.
 - `src/copy.ts` contains bilingual text and event details. `src/logic.ts` contains calendar, countdown and WhatsApp helpers.
 - `src/style.css` contains responsive layouts and reduced-motion styles.
 - `tests/logic.test.ts` checks the IST schedule, countdown, calendar and WhatsApp formatting.
@@ -49,7 +49,8 @@ python scripts/final-art.py
 
 ## Integrations
 
-- Music uses the supplied YouTube video and offers a YouTube link when playback is blocked. Playback depends on the browser and the video's availability.
+- Music uses the existing YouTube video by default. If autoplay is blocked, the player appears inline for a manual tap. Playback depends on the browser and the video's availability.
+- For native Safari and Android playback, place a licensed copy of the same track in `public/audio/wedding.m4a` and set `VITE_WEDDING_AUDIO_URL=/audio/wedding.m4a` in `.env.local` before building. The native player starts on opening the invitation, loops automatically, and uses the same music toggle. AAC in an M4A container or MP3 is recommended. No audio file is included.
 - WhatsApp opens a prefilled conversation. The guest must press Send. No RSVP data is stored by the site.
 - Calendar downloads cover both days as an all-day event and list the individual IST times in the description. End times were not provided.
 - Directions open the supplied Google Maps link. Contact links open the provided phone, WhatsApp and Instagram destinations.
